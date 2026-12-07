@@ -400,12 +400,7 @@ def agregar_stock(request):
     })
 @login_required
 def editar_producto(request, producto_id):
-    # --- ESCUDO DE SEGURIDAD ---
-    es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
-    if not request.user.is_superuser and not es_admin_local:
-        messages.error(request, "Acceso denegado. Función exclusiva para administradores.")
-        return redirect('dashboard')
-    # ---------------------------
+    # Permiso validado arriba con usuario_tiene_permiso(request.user, 'configuracion')
     
     producto = get_object_or_404(Producto, id=producto_id)
     
@@ -691,7 +686,7 @@ def registrar_venta(request):
                             perc = config.recargo_credito_porcentaje if (hay_producto_normal or not prod.aplica_recargo_individual) else prod.recargo_credito_individual
                             descuento_recargo += item_sub * (perc / Decimal('100'))
                         elif metodo_pago == 'debito':
-                            perc = config.recargo_debito_porcentaje if (hay_producto_normal or not prod.aplica_recargo_individual) else prod.recargo_credito_individual
+                            perc = config.recargo_qr_porcentaje if (hay_producto_normal or not prod.aplica_recargo_individual) else prod.recargo_qr_individual
                             descuento_recargo += item_sub * (perc / Decimal('100'))
                         elif metodo_pago == 'qr':
                             perc = config.recargo_qr_porcentaje if (hay_producto_normal or not prod.aplica_recargo_individual) else prod.recargo_qr_individual
@@ -1334,12 +1329,7 @@ def editar_proveedor(request, proveedor_id):
 
 @login_required
 def eliminar_proveedor(request, proveedor_id):
-    # --- ESCUDO DE SEGURIDAD ---
-    es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
-    if not request.user.is_superuser and not es_admin_local:
-        messages.error(request, "Acceso denegado. Función exclusiva para administradores.")
-        return redirect('dashboard')
-    # ---------------------------
+    # Permiso validado arriba con usuario_tiene_permiso(request.user, 'configuracion')
 
     proveedor = get_object_or_404(Proveedor, id=proveedor_id)
     if request.method == 'POST':
@@ -1521,12 +1511,7 @@ def crear_producto(request):
 @login_required
 def eliminar_producto(request, producto_id):
     # --- SOLO SUPERUSUARIO ---
-    # --- ESCUDO DE SEGURIDAD ---
-    es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
-    if not request.user.is_superuser and not es_admin_local:
-        messages.error(request, "Acceso denegado. Función exclusiva para administradores.")
-        return redirect('dashboard')
-    # ---------------------------
+    # Permiso validado arriba con usuario_tiene_permiso(request.user, 'configuracion')
 
     
     producto = get_object_or_404(Producto, id=producto_id)
@@ -1544,12 +1529,7 @@ def listar_categorias(request):
 
 @login_required
 def crear_categoria(request):
-    # --- ESCUDO DE SEGURIDAD ---
-    es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
-    if not request.user.is_superuser and not es_admin_local:
-        messages.error(request, "Acceso denegado. Función exclusiva para administradores.")
-        return redirect('dashboard')
-    # ---------------------------
+    # Permiso validado arriba con usuario_tiene_permiso(request.user, 'configuracion')
 
     if request.method == 'POST':
         Categoria.objects.create(
@@ -1562,12 +1542,7 @@ def crear_categoria(request):
 
 @login_required
 def editar_categoria(request, categoria_id):
-    # --- ESCUDO DE SEGURIDAD ---
-    es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
-    if not request.user.is_superuser and not es_admin_local:
-        messages.error(request, "Acceso denegado. Función exclusiva para administradores.")
-        return redirect('dashboard')
-    # ---------------------------
+    # Permiso validado arriba con usuario_tiene_permiso(request.user, 'configuracion')
 
     categoria = get_object_or_404(Categoria, id=categoria_id)
     if request.method == 'POST':
@@ -1580,12 +1555,7 @@ def editar_categoria(request, categoria_id):
 
 @login_required
 def eliminar_categoria(request, categoria_id):
-    # --- ESCUDO DE SEGURIDAD ---
-    es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
-    if not request.user.is_superuser and not es_admin_local:
-        messages.error(request, "Acceso denegado. Función exclusiva para administradores.")
-        return redirect('dashboard')
-    # ---------------------------
+    # Permiso validado arriba con usuario_tiene_permiso(request.user, 'configuracion')
 
     categoria = get_object_or_404(Categoria, id=categoria_id)
     if request.method == 'POST':
@@ -2188,12 +2158,7 @@ def configuracion(request):
     if not usuario_tiene_permiso(request.user, 'configuracion'):
         return redirigir_sin_permiso(request)
     config = Configuracion.objects.first()
-    # --- ESCUDO DE SEGURIDAD ---
-    es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
-    if not request.user.is_superuser and not es_admin_local:
-        messages.error(request, "Acceso denegado. Función exclusiva para administradores.")
-        return redirect('dashboard')
-    # ---------------------------
+    # Permiso validado arriba con usuario_tiene_permiso(request.user, 'configuracion')
     if request.method == 'POST':
         # Si no existe configuración, la creamos en memoria para llenarla
         if not config:
@@ -2207,6 +2172,7 @@ def configuracion(request):
             config.descuento_efectivo_porcentaje = Decimal(request.POST.get('descuento_efectivo', 0))
             config.recargo_credito_porcentaje = Decimal(request.POST.get('recargo_credito', 0))
             config.recargo_qr_porcentaje = Decimal(request.POST.get('recargo_qr', 0))
+            config.recargo_debito_porcentaje = config.recargo_qr_porcentaje
             
             config.save()
             messages.success(request, '¡Configuración guardada exitosamente!')
@@ -2312,12 +2278,10 @@ class SucursalDeleteView(AdminNegocioCheck, DeleteView):
 
 @login_required
 def gestionar_usuarios(request):
-    # --- ESCUDO DE SEGURIDAD ---
     es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
     if not request.user.is_superuser and not es_admin_local:
         messages.error(request, "Acceso denegado. Función exclusiva para administradores.")
         return redirect('dashboard')
-    # ---------------------------
 
     # Tratamos de buscar el negocio del usuario actual
     mi_negocio = None
