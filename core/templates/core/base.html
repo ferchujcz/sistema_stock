@@ -38,10 +38,13 @@
             </div>
             
             <div class="list-group list-group-flush my-2">
+                {% if es_admin_total or permisos_usuario.dashboard %}
                 <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action bg-transparent second-text active">
                     <i class="bi bi-speedometer2 me-2"></i>Dashboard
                 </a>
+                {% endif %}
 
+                {% if es_admin_total or permisos_usuario.registrar_venta or permisos_usuario.agregar_gasto or permisos_usuario.cerrar_turno %}
                 <div class="menu-category">Operaciones</div>
                 {% if es_admin_total or permisos_usuario.registrar_venta %}
                 <a href="{% url 'registrar_venta' %}" class="list-group-item list-group-item-action bg-transparent second-text fw-bold text-success">
@@ -53,14 +56,14 @@
                     <i class="bi bi-cash-coin me-2"></i>Agregar Gastos
                 </a>
                 {% endif %}
-                </a>
                 {% if es_admin_total or permisos_usuario.cerrar_turno %}
                 <a href="{% url 'cerrar_turno' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-door-closed me-2"></i>Cierre de Caja
                 </a>
                 {% endif %}
-                </a>
+                {% endif %}
 
+                {% if es_admin_total or permisos_usuario.stock %}
                 <div class="menu-category">Movimientos de Stock</div>
                 <a href="{% url 'agregar_stock' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-box-arrow-in-down me-2"></i>Ingresar Mercadería
@@ -71,11 +74,16 @@
                 <a href="{% url 'sugerencias_compra' %}" class="list-group-item list-group-item-action bg-transparent second-text text-warning">
                     <i class="bi bi-cart-check-fill me-2"></i>Sugerencias a Pedir
                 </a>
+                {% endif %}
 
+                {% if es_admin_total or permisos_usuario.stock or permisos_usuario.productos %}
                 <div class="menu-category">Consultas y Catálogo</div>
+                {% if es_admin_total or permisos_usuario.stock %}
                 <a href="{% url 'stock_detalle' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-search me-2"></i>Stock Detallado
                 </a>
+                {% endif %}
+                {% if es_admin_total or permisos_usuario.productos %}
                 <a href="{% url 'listar_productos' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-tags me-2"></i>Lista de Precios
                 </a>
@@ -85,44 +93,58 @@
                 <a href="{% url 'centro_precios' %}" class="list-group-item list-group-item-action bg-transparent second-text fw-bold text-primary">
                     <i class="bi bi-currency-dollar me-2"></i>Centro de Precios
                 </a>
+                {% endif %}
+                {% endif %}
 
+                {% if es_admin_total or permisos_usuario.reportes or permisos_usuario.historial_ventas or permisos_usuario.cerrar_turno %}
                 <div class="menu-category">Historial y Reportes</div>
                 {% if es_admin_total or permisos_usuario.reportes %}
                 <a href="{% url 'reportes_dashboard' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-graph-up-arrow me-2"></i>Balance Financiero
                 </a>
                 {% endif %}
-                </a>
                 {% if es_admin_total or permisos_usuario.historial_ventas %}
                 <a href="{% url 'historial_ventas' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-clock-history me-2"></i>Historial Ventas
                 </a>
                 {% endif %}
-                </a>
+                {% if es_admin_total or permisos_usuario.cerrar_turno %}
                 <a href="{% url 'historial_cierres' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-safe2 me-2"></i>Historial Cierres
                 </a>
+                {% endif %}
+                {% if es_admin_total or permisos_usuario.reportes %}
                 <a href="{% url 'analisis_canasta' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-pie-chart me-2"></i>Análisis Canasta
                 </a>
+                {% endif %}
+                {% endif %}
 
+                {% if es_admin_total or permisos_usuario.clientes or permisos_usuario.proveedores %}
                 <div class="menu-category">Terceros</div>
+                {% if es_admin_total or permisos_usuario.clientes %}
                 <a href="{% url 'listar_clientes' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-people me-2"></i>Clientes (Cta. Cte.)
                 </a>
+                {% endif %}
+                {% if es_admin_total or permisos_usuario.proveedores %}
                 <a href="{% url 'listar_proveedores' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-truck me-2"></i>Proveedores
                 </a>
+                {% endif %}
+                {% endif %}
 
-                {% if user.perfilusuario.rol == 'admin' or user.is_superuser %}
+                {% if es_admin_total or permisos_usuario.configuracion %}
                 <div class="border-top my-2"></div>
                 <div class="menu-category">Administración</div>
+                {% if es_admin_total %}
                 <a href="{% url 'listar_sucursales' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-building me-2"></i>Sucursales
                 </a>
-                <a href="{% url 'gestionar_usuarios' %}" class="list-group-item list-group-item-action bg-transparent second-text">
-                    <i class="bi bi-person-badge me-2"></i>Personal
+                <a href="{% url 'admin_empleados' %}" class="list-group-item list-group-item-action bg-transparent second-text">
+                    <i class="bi bi-person-badge me-2"></i>Empleados y Permisos
                 </a>
+                {% endif %}
                 <a href="{% url 'configuracion' %}" class="list-group-item list-group-item-action bg-transparent second-text">
                     <i class="bi bi-gear me-2"></i>Configuración
                 </a>
@@ -184,12 +206,6 @@
                         <strong>Hoy vence tu mensualidad.</strong> Realizá el pago para evitar la suspensión del servicio.
                     {% else %}
                         <strong>Tu mensualidad está vencida.</strong> Realizá el pago para evitar la suspensión del servicio.
-                    {% endif %}
-                    {% if request.user.is_superuser %}
-                    <form method="POST" action="{% url 'registrar_pago_mensualidad' %}" class="d-inline ms-2">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-success py-0 px-2">Marcar como Pagado (+1 mes)</button>
-                    </form>
                     {% endif %}
                     <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Cerrar" onclick="sessionStorage.setItem('ocultar_aviso_vencimiento', '1')"></button>
                 </div>

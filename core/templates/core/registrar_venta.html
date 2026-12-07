@@ -544,8 +544,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 finalizarVentaBtn.disabled = false;
                 finalizarVentaBtn.innerHTML = textoOriginal;
 
-                // Mostramos cartel (Si tocan enter, el carrito ya está limpio)
-                alert(data.mensaje);
+                // Venta confirmada sin cartel bloqueante del navegador
+                const buscadorEl = document.getElementById('buscar-producto');
+                if (buscadorEl) { buscadorEl.value = ''; buscadorEl.focus(); }
             } else { 
                 finalizarVentaBtn.disabled = false;
                 finalizarVentaBtn.innerHTML = textoOriginal;
@@ -635,6 +636,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 });
         }, 1000);
+    }
+
+    // Auto-foco permanente en el lector de código de barras
+    const inputScanner = document.getElementById('buscar-producto');
+    if (inputScanner) {
+        inputScanner.focus();
+        document.addEventListener('click', (e) => {
+            const tag = e.target.tagName.toLowerCase();
+            const esCampoEditable = (tag === 'input' && e.target.type !== 'radio' && e.target.type !== 'checkbox') || tag === 'select' || tag === 'textarea';
+            if (!esCampoEditable && !e.target.closest('.modal')) {
+                setTimeout(() => inputScanner.focus(), 10);
+            }
+        });
     }
 });
 </script>

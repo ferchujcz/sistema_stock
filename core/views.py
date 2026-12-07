@@ -222,6 +222,8 @@ def admin_stock_por_sucursal(request, sucursal_id):
 
 @login_required
 def stock_detalle(request):
+    if not usuario_tiene_permiso(request.user, 'stock'):
+        return redirigir_sin_permiso(request)
     sucursal_usuario = obtener_sucursal_usuario(request)
     if not sucursal_usuario and not request.user.is_superuser:
         messages.error(request, "Tu usuario no está asignado a ninguna sucursal.")
@@ -346,6 +348,8 @@ def importar_stock(request):
     return render(request, 'core/importar_stock.html', {'productos': productos})
 @login_required
 def agregar_stock(request):
+    if not usuario_tiene_permiso(request.user, 'stock'):
+        return redirigir_sin_permiso(request)
     sucursal_usuario = obtener_sucursal_usuario(request)
     if not sucursal_usuario:
          messages.error(request, "Tu usuario no está asignado a una sucursal para añadir stock.")
@@ -434,6 +438,8 @@ def editar_producto(request, producto_id):
     })
 @login_required
 def reponer_gondola(request):
+    if not usuario_tiene_permiso(request.user, 'stock'):
+        return redirigir_sin_permiso(request)
     sucursal_usuario = obtener_sucursal_usuario(request)
     if not sucursal_usuario:
          messages.error(request, "Usuario sin sucursal asignada.")
@@ -634,6 +640,8 @@ def aplicar_ajuste_inventario(request):
 # ==============================================================================
 @login_required
 def registrar_venta(request):
+    if not usuario_tiene_permiso(request.user, 'registrar_venta'):
+        return redirigir_sin_permiso(request)
     sucursal_usuario = obtener_sucursal_usuario(request)
     if not sucursal_usuario:
         messages.error(request, "No puedes registrar ventas sin una sucursal asignada.")
@@ -765,6 +773,8 @@ def registrar_venta(request):
     return render(request, 'core/registrar_venta.html', {'productos_favoritos': Producto.objects.filter(es_favorito=True, lotes__sucursal=sucursal_usuario).distinct()})
 @login_required
 def historial_ventas(request):
+    if not usuario_tiene_permiso(request.user, 'historial_ventas'):
+        return redirigir_sin_permiso(request)
     sucursal_usuario = obtener_sucursal_usuario(request)
 
     ventas_query = Venta.objects.all()
@@ -1273,6 +1283,8 @@ def descargar_plantilla_excel(request):
 # ==============================================================================
 @login_required
 def listar_proveedores(request):
+    if not usuario_tiene_permiso(request.user, 'proveedores'):
+        return redirigir_sin_permiso(request)
     proveedores = Proveedor.objects.filter(negocio=sucursal_usuario.negocio) if "sucursal_usuario" in locals() and sucursal_usuario else Proveedor.objects.all().order_by('nombre')
     return render(request, 'core/listar_proveedores.html', {'proveedores': proveedores})
 
@@ -1437,6 +1449,8 @@ def registrar_pago_proveedor(request):
 
 @login_required
 def listar_productos(request):
+    if not usuario_tiene_permiso(request.user, 'productos'):
+        return redirigir_sin_permiso(request)
     # --- ESCUDO DE SEGURIDAD (Opcional, si querés que solo el admin vea esta lista) ---
     # es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
     # if not request.user.is_superuser and not es_admin_local:
@@ -1523,6 +1537,8 @@ def eliminar_producto(request, producto_id):
 
 @login_required
 def listar_categorias(request):
+    if not usuario_tiene_permiso(request.user, 'productos'):
+        return redirigir_sin_permiso(request)
     categorias = Categoria.objects.filter(negocio=sucursal_usuario.negocio) if "sucursal_usuario" in locals() and sucursal_usuario else Categoria.objects.all().order_by('nombre')
     return render(request, 'core/listar_categorias.html', {'categorias': categorias})
 
@@ -1583,6 +1599,8 @@ def eliminar_categoria(request, categoria_id):
 
 @login_required
 def listar_clientes(request):
+    if not usuario_tiene_permiso(request.user, 'clientes'):
+        return redirigir_sin_permiso(request)
     query = request.GET.get('q')
     filtro_deuda = request.GET.get('filtro') # <--- NUEVO: Detecta si pedimos solo deudores
     
@@ -1755,6 +1773,8 @@ def eliminar_envase(request, envase_id):
 # ==============================================================================
 @login_required
 def analisis_canasta(request):
+    if not usuario_tiene_permiso(request.user, 'reportes'):
+        return redirigir_sin_permiso(request)
     mi_negocio = request.user.perfilusuario.negocio
     # ¡CLAVE! Buscar solo las ventas de las sucursales de ESTE negocio
     ventas_del_negocio = Venta.objects.filter(sucursal__negocio=mi_negocio)
@@ -1806,6 +1826,8 @@ def analisis_canasta(request):
 
 @login_required
 def sugerencias_compra(request):
+    if not usuario_tiene_permiso(request.user, 'stock'):
+        return redirigir_sin_permiso(request)
     mi_negocio = request.user.perfilusuario.negocio
     sucursal_usuario = obtener_sucursal_usuario(request)
     
@@ -1979,6 +2001,8 @@ def reportes_dashboard(request):
 
 @login_required
 def cerrar_turno(request):
+    if not usuario_tiene_permiso(request.user, 'cerrar_turno'):
+        return redirigir_sin_permiso(request)
     sucursal_usuario = obtener_sucursal_usuario(request)
     if not sucursal_usuario:
         messages.error(request, "Usuario sin sucursal asignada.")
@@ -2050,6 +2074,8 @@ def cerrar_turno(request):
     return render(request, 'core/cerrar_turno.html', context)
 
 def historial_cierres_caja(request):
+    if not usuario_tiene_permiso(request.user, 'cerrar_turno'):
+        return redirigir_sin_permiso(request)
     # Detectamos qué sucursal debe ver el usuario
     sucursal_usuario = obtener_sucursal_usuario(request)
     
@@ -2159,6 +2185,8 @@ def pantalla_scanner_remoto(request, uuid):
 
 @login_required
 def configuracion(request):
+    if not usuario_tiene_permiso(request.user, 'configuracion'):
+        return redirigir_sin_permiso(request)
     config = Configuracion.objects.first()
     # --- ESCUDO DE SEGURIDAD ---
     es_admin_local = hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin'
@@ -2439,6 +2467,8 @@ def logout_view(request):
 
 @login_required
 def centro_precios(request):
+    if not usuario_tiene_permiso(request.user, 'productos'):
+        return redirigir_sin_permiso(request)
     # Solo Admins pueden entrar acá
     es_admin = request.user.is_superuser or (hasattr(request.user, 'perfilusuario') and request.user.perfilusuario.rol == 'admin')
     if not es_admin:
@@ -2535,6 +2565,26 @@ def usuario_tiene_permiso(user, clave):
     if not perfil:
         return False
     return perfil.tiene_permiso(clave)
+
+
+def redirigir_sin_permiso(request, mensaje="No tenés permiso para acceder a esa sección."):
+    messages.error(request, mensaje)
+    rutas_alternativas = [
+        ('registrar_venta', 'registrar_venta'),
+        ('agregar_gasto', 'agregar_gasto'),
+        ('cerrar_turno', 'cerrar_turno'),
+        ('stock', 'stock_detalle'),
+        ('productos', 'listar_productos'),
+        ('clientes', 'listar_clientes'),
+        ('proveedores', 'listar_proveedores'),
+        ('historial_ventas', 'historial_ventas'),
+        ('reportes', 'reportes_dashboard'),
+        ('dashboard', 'dashboard'),
+    ]
+    for clave, url_name in rutas_alternativas:
+        if usuario_tiene_permiso(request.user, clave):
+            return redirect(url_name)
+    return redirect('logout')
 
 
 @login_required
