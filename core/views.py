@@ -827,7 +827,9 @@ def buscar_productos(request):
 def buscar_producto_por_codigo(request):
     codigo = request.GET.get('codigo', '')
     try:
-        producto = Producto.objects.get(codigo_barras=codigo)
+        producto = Producto.objects.filter(codigo_barras=codigo).first()
+        if not producto:
+            return JsonResponse({'error': 'Producto no encontrado'}, status=404)
         resultado = {
             'id': producto.id, 
             'nombre': producto.nombre, 
@@ -2117,7 +2119,9 @@ def check_scan(request, uuid):
 
             # Opcional: Si existe en TU base de datos, mandamos datos extra
             try:
-                producto = Producto.objects.get(codigo_barras=codigo)
+                producto = Producto.objects.filter(codigo_barras=codigo).first()
+                if not producto:
+                    raise Producto.DoesNotExist
                 respuesta['producto'] = {
                     'id': producto.id, 
                     'nombre': producto.nombre, 
@@ -2353,7 +2357,7 @@ def sumar_stock_producto(request, producto_id):
         ubicacion = request.POST.get('ubicacion')
         fecha_venc = request.POST.get('fecha_vencimiento')
 
-        if cantidad > 0:
+        if 0 < cantidad <= 1000000:
             # Creamos el nuevo lote
             Stock.objects.create(
                 producto=producto,
@@ -2453,8 +2457,8 @@ def centro_precios(request):
 
         # 1. Guardar Recargos Globales
         if accion == 'guardar_globales':
-            config.recargo_credito_porcentaje = request.POST.get('recargo_credito')
-            config.recargo_qr_porcentaje = request.POST.get('recargo_qr')
+            config.recargo_credito_porcentaje = Decimal((request.POST.get('recargo_credito') or '0').replace(',', '.').strip() or '0')
+            config.recargo_qr_porcentaje = Decimal((request.POST.get('recargo_qr') or '0').replace(',', '.').strip() or '0')
             config.save()
             messages.success(request, "¡Recargos globales actualizados! Aplican a todo el kiosco.")
 
